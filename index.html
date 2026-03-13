@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>真·3D 彩色饼图（本地加载）</title>
+
+  <!-- 加载本地 JS 文件（需先下载到同目录，见 README.md） -->
+  <script src="./highcharts.js"></script>
+  <script src="./highcharts-3d.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #f0f2f5;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    }
+    #container {
+      width: 90vw;
+      max-width: 960px;
+      height: 80vh;
+      min-height: 600px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    #error-msg {
+      display: none;
+      color: #c0392b;
+      text-align: center;
+      padding: 60px 20px;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 2;
+    }
+  </style>
+</head>
+<body>
+  <div id="error-msg">
+    ⚠️ 3D 模块未能加载！<br/>
+    请确保 <code>highcharts.js</code> 和 <code>highcharts-3d.js</code>
+    与本文件在<strong>同一目录</strong>，然后刷新页面。<br/>
+    详细说明请查看 README.md。
+  </div>
+  <div id="container"></div>
+
+  <script>
+    // 延迟一帧，确保脚本解析完毕后再检测
+    setTimeout(function () {
+      // is3d() is injected by highcharts-3d.js; its absence means the 3D plugin did not load
+      if (typeof Highcharts === 'undefined' || typeof Highcharts.Chart.prototype.is3d !== 'function') {
+        document.getElementById('container').style.display = 'none';
+        document.getElementById('error-msg').style.display = 'block';
+        return;
+      }
+
+      Highcharts.chart('container', {
+        chart: {
+          type: 'pie',
+          backgroundColor: 'transparent',
+          options3d: {
+            enabled: true,
+            alpha: 65,        // 视角倾斜度：越大侧面越厚
+            beta: 0,
+            depth: 110        // 3D 场景深度（与 plotOptions.pie.depth 保持一致）
+          }
+        },
+        title: {
+          text: '真·3D 彩色饼图',
+          style: { fontSize: '28px', fontWeight: 'bold' }
+        },
+        subtitle: {
+          text: '每个扇区均有立体厚度（本地加载 Highcharts）',
+          style: { fontSize: '13px', color: '#555' }
+        },
+        tooltip: {
+          pointFormat: '<b>{point.name}</b><br/>占比：{point.percentage:.1f}%'
+        },
+        plotOptions: {
+          pie: {
+            innerSize: 0,      // 0 = 饼图；设为 '40%' 变环形
+            depth: 110,        // 扇区厚度（核心 3D 参数）
+            allowPointSelect: true,
+            cursor: 'pointer',
+            slicedOffset: 20,
+            borderColor: '#222',
+            borderWidth: 1.5,
+            dataLabels: {
+              enabled: true,
+              format: '{point.name}<br/>{point.percentage:.1f}%',
+              style: {
+                fontSize: '14px',
+                fontWeight: 'bold',
+                color: '#000',
+                textOutline: '2px #fff'
+              }
+            }
+          }
+        },
+        credits: { enabled: false },
+        series: [{
+          name: '占比',
+          data: [
+            { name: 'Italy',   y: 26.6, color: '#e74c3c', sliced: true, selected: true },
+            { name: 'Brazil',  y: 12.8, color: '#f39c12' },
+            { name: 'Germany', y: 9.9,  color: '#2ecc71' },
+            { name: 'Greece',  y: 9.8,  color: '#1abc9c' },
+            { name: 'Belgium', y: 6.1,  color: '#3498db' },
+            { name: 'France',  y: 5.0,  color: '#9b59b6' },
+            { name: 'UK',      y: 4.8,  color: '#34495e' },
+            { name: 'Others',  y: 25.0, color: '#2c3e50' }
+          ]
+        }]
+      });
+    }, 0);
+  </script>
+</body>
+</html>
